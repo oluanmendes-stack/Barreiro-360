@@ -1,0 +1,116 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model ProfessorCoordenador {
+  id    Int     @id @default(autoincrement())
+  nome  String
+  email String  @unique
+  senha String
+  curso String
+
+  projetosPesquisa ProjetoPesquisa[]
+  projetosExtensao ProjetoExtensao[]
+  materias         MateriaProfessor[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ProjetoPesquisa {
+  id                        Int     @id @default(autoincrement())
+  titulo                    String
+  areaTemática              String
+  descricao                 String
+  momentoOcorre             DateTime
+  problemaPesquisa          String
+  metodologia               String
+  resultadosEsperados       String
+  imagem                    String?
+
+  professorCoordenadorId    Int
+  professorCoordenador      ProfessorCoordenador @relation(fields: [professorCoordenadorId], references: [id], onDelete: Cascade)
+
+  materias                  MateriaProjetoPesquisa[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ProjetoExtensao {
+  id                        Int     @id @default(autoincrement())
+  titulo                    String
+  areaTemática              String
+  descricao                 String
+  momentoOcorre             DateTime
+  tipoPessoasProcuram       String
+  comunidadeEnvolvida       String
+  imagem                    String?
+
+  professorCoordenadorId    Int
+  professorCoordenador      ProfessorCoordenador @relation(fields: [professorCoordenadorId], references: [id], onDelete: Cascade)
+
+  materias                  MateriaProjetoExtensao[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Materia {
+  id          Int     @id @default(autoincrement())
+  nome        String  @unique
+  descricao   String
+
+  professores             MateriaProfessor[]
+  projetosPesquisa        MateriaProjetoPesquisa[]
+  projetosExtensao        MateriaProjetoExtensao[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model MateriaProfessor {
+  id                        Int     @id @default(autoincrement())
+  professorId               Int
+  materiaId                 Int
+  tipoCoordenacao           String // "pesquisa" ou "extensao"
+
+  professor                 ProfessorCoordenador @relation(fields: [professorId], references: [id], onDelete: Cascade)
+  materia                   Materia @relation(fields: [materiaId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([professorId, materiaId, tipoCoordenacao])
+}
+
+model MateriaProjetoPesquisa {
+  id                  Int     @id @default(autoincrement())
+  materiaId           Int
+  projetoPesquisaId   Int
+
+  materia             Materia @relation(fields: [materiaId], references: [id], onDelete: Cascade)
+  projetoPesquisa     ProjetoPesquisa @relation(fields: [projetoPesquisaId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([materiaId, projetoPesquisaId])
+}
+
+model MateriaProjetoExtensao {
+  id                  Int     @id @default(autoincrement())
+  materiaId           Int
+  projetoExtensaoId   Int
+
+  materia             Materia @relation(fields: [materiaId], references: [id], onDelete: Cascade)
+  projetoExtensao     ProjetoExtensao @relation(fields: [projetoExtensaoId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([materiaId, projetoExtensaoId])
+}
